@@ -1,7 +1,12 @@
 ---
 import Layout from './Layout.astro';
+import sharp from 'sharp';
+import { resolve } from 'node:path';
 
 const { frontmatter } = Astro.props;
+const imageMetadata = frontmatter.image?.startsWith('/')
+  ? await sharp(resolve('public', `.${frontmatter.image}`)).metadata()
+  : undefined;
 
 const formattedDate = new Date(frontmatter.pubDate).toLocaleDateString('pt-BR', {
   year: 'numeric',
@@ -13,6 +18,10 @@ const formattedDate = new Date(frontmatter.pubDate).toLocaleDateString('pt-BR', 
 <Layout
   title={frontmatter.title}
   description={frontmatter.description}
+  image={frontmatter.image}
+  imageAlt={frontmatter.imageAlt}
+  imageWidth={imageMetadata?.width}
+  imageHeight={imageMetadata?.height}
   type="article"
 >
   <article class="blog-post">
